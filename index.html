@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>폐교의 오래된 전화기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Nosifer&family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #d1d5db;
+            font-family: 'Gowun Batang', serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Flashlight Effect Overlay */
+        #flashlight-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        /* CRT Screen Effect for Phone */
+        .lcd-screen {
+            background: #111e15;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.9), 0 0 8px rgba(34, 197, 94, 0.2);
+            font-family: 'VT323', monospace;
+            text-shadow: 0 0 5px rgba(34, 197, 94, 0.8);
+            border: 3px solid #1a2e21;
+        }
+
+        .lcd-text {
+            color: #34d399;
+        }
+
+        .scanlines {
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.4) 50%
+            );
+            background-size: 100% 4px;
+        }
+
+        /* Weathered Mobile Phone Body */
+        .retro-phone {
+            background: linear-gradient(145deg, #2b2b2e, #18181a);
+            border: 2px solid #3f3f46;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9),
+                        inset 1px 1px 2px rgba(255, 255, 255, 0.1),
+                        inset -2px -2px 5px rgba(0, 0, 0, 0.8);
+            border-radius: 28px;
+        }
+
+        /* Plastic Phone Keys */
+        .phone-key {
+            background: linear-gradient(145deg, #3f3f46, #27272a);
+            box-shadow: 2px 3px 5px rgba(0,0,0,0.6), inset 1px 1px 1px rgba(255,255,255,0.15);
+            transition: all 0.05s ease;
+            touch-action: manipulation;
+        }
+
+        .phone-key:active, .phone-key.pressed {
+            transform: translateY(2px);
+            box-shadow: 1px 1px 2px rgba(0,0,0,0.8), inset 0 0 4px rgba(0,0,0,0.8);
+            background: linear-gradient(145deg, #27272a, #18181b);
+        }
+
+        /* Flickering Animation */
+        @keyframes subtle-flicker {
+            0%, 100% { opacity: 1; }
+            41.99% { opacity: 1; }
+            42% { opacity: 0.3; }
+            43% { opacity: 0.8; }
+            45% { opacity: 0.2; }
+            46% { opacity: 1; }
+            80% { opacity: 0.9; }
+            81% { opacity: 0.4; }
+            82% { opacity: 1; }
+        }
+
+        .flicker {
+            animation: subtle-flicker 4s infinite;
+        }
+
+        /* Jumpscare / Horror Overlay */
+        @keyframes glitch-anim {
+            0% { transform: translate(0); }
+            20% { transform: translate(-5px, 5px); filter: hue-rotate(90deg); }
+            40% { transform: translate(-5px, -5px); filter: invert(1); }
+            60% { transform: translate(5px, 5px); }
+            80% { transform: translate(5px, -5px); }
+            100% { transform: translate(0); }
+        }
+
+        .glitch-active {
+            animation: glitch-anim 0.15s infinite;
+        }
+
+        /* Blood scratch font styling */
+        .creep-font {
+            font-family: 'Nosifer', cursive;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex items-center justify-center relative bg-black">
+
+    <!-- Background Environment (Abandoned Classroom Desk) -->
+    <div id="school-bg" class="absolute inset-0 z-0 bg-cover bg-center filter brightness-[0.25] contrast-125" style="background-image: url('https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=1600&auto=format&fit=crop');">
+        <!-- Creepy Background Details -->
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black opacity-80"></div>
+    </div>
+
+    <!-- Main Old Mobile Phone Container -->
+    <div class="relative z-10 flex flex-col items-center justify-center p-4">
+        
+        <!-- Phone Device Structure -->
+        <div class="retro-phone w-[290px] sm:w-[320px] p-5 pt-7 pb-8 flex flex-col items-center gap-5 relative select-none">
+            
+            <!-- Dusty Wear Details on Shell -->
+            <div class="absolute top-2 left-8 text-[10px] text-zinc-600 tracking-widest font-mono uppercase">Model: SL-1998</div>
+            <div class="absolute top-3 right-6 w-3 h-3 rounded-full bg-red-950 border border-red-800 opacity-60"></div>
+
+            <!-- Phone Speaker Grille -->
+            <div class="flex gap-1.5 mb-1">
+                <div class="w-2 h-1 bg-zinc-800 rounded-full"></div>
+                <div class="w-2 h-1 bg-zinc-800 rounded-full"></div>
+                <div class="w-2 h-1 bg-zinc-800 rounded-full"></div>
+            </div>
+
+            <!-- LCD Display Screen -->
+            <div class="lcd-screen w-full h-32 rounded-lg p-3 flex flex-col justify-between relative overflow-hidden scanlines flicker">
+                <!-- Status Bar -->
+                <div class="flex justify-between items-center text-xs opacity-75 font-mono">
+                    <span id="signal-icon" class="flex items-center gap-0.5">
+                        <span class="w-1 h-1 bg-emerald-400"></span>
+                        <span class="w-1 h-2 bg-emerald-400"></span>
+                        <span class="w-1 h-3 bg-emerald-900"></span>
+                        <span class="w-1 h-4 bg-emerald-900"></span>
+                    </span>
+                    <span id="time-display" class="tracking-widest">02:44 AM</span>
+                    <span class="text-[10px] border border-emerald-500/50 px-1 rounded">BAT</span>
+                </div>
+
+                <!-- Dialed Numbers Display (7-Digit Answer Target) -->
+                <div class="flex-1 flex items-center justify-center my-1">
+                    <div id="phone-display" class="lcd-text text-xl sm:text-2xl font-bold tracking-wider font-mono text-center break-all">
+                        -------
+                    </div>
+                </div>
+
+                <!-- Call Status / Sub-text -->
+                <div class="flex justify-between items-center text-[11px] opacity-70 font-mono">
+                    <span id="status-left">READY</span>
+                    <span id="status-right">[7-DIGIT]</span>
+                </div>
+
+                <!-- Screen Horror Overlay layer -->
+                <div id="screen-glitch-overlay" class="absolute inset-0 bg-red-950/20 hidden pointer-events-none"></div>
+            </div>
+
+            <!-- KEYPAD SECTION -->
+            <div class="w-full grid grid-cols-3 gap-3 px-1 pt-2">
+                <!-- Row 1 -->
+                <button data-key="1" class="phone-key h-12 rounded-lg text-zinc-300 font-bold text-xl flex flex-col items-center justify-center">
+                    <span>1</span>
+                    <span class="text-xs text-zinc-400 font-medium -mt-1">ㅣ</span>
+                </button>
+                <button data-key="2" class="phone-key h-12 rounded-lg text-zinc-300 font-bold text-xl flex flex-col items-center justify-center">
+                    <span>2</span>
+                    <span class="text-xs text-zinc-400 font-medium -mt-1">ㆍ</span>
+                </button>
+                <button data-key="3" class="phone-key h-12 rounded-lg text-zinc-300 font-bold text-xl flex flex-col items-center justify-center">
+                    <span>3</span>
+                    <span class="text-xs text-zinc-400 font-medium -mt-1">ㅡ</span>
+                </button>
+
+                <!-- Row 2 -->
+                <button data-key="4" class="phone-key h-12 rounded-lg text-zinc-300 font-bold text-xl flex flex-col items-center justify-center">
+                    <span>4</span>
+                    <span class="text-[10px] text-zinc-400 font-medium -mt-1">ㄱㅋ</span>
+                </button>
+                <button data-key="5" class="phone-key h-12 rounded-lg text-zinc-300 font-bold text-xl flex flex-col items-center justify-center">
+                    <span>5</span>
+                    <span class="text-[10px] text-zinc-400 font-medium -mt-1">ㄴㄹ</span>
+                </button>
+                <button data-key="6" class="phone-key h-12 rounded-lg text-zinc-300 font-bold text-xl flex flex-col items-center justify-center">
+                    <span>6</span>
+                    <span class="text-[10px] text-zinc-400 font-medium -mt-1">ㄷㅌ</span>
+                </button>
+
+                <!-- Row 3 -->
+                <button data-key="7" class="phone-key h-12 rounded-lg text-zinc-300 font-bold text-xl flex flex-col items-center justify-center">
+                    <span>7</span>
+                    <span class="text-[10px] text-zinc-400 font-medium -mt-1">ㅂㅍ</span>
+                </button>
+                <button data-key="8" class="phone-key h-12 rounded-lg text-zinc-300 font-bold text-xl flex flex-col items-center justify-center">
+                    <span>8</span>
+                    <span class="text-[10px] text-zinc-400 font-medium -mt-1">ㅅㅎ</span>
+                </button>
+                <button data-key="9" class="phone-key h-12 rounded-lg text-zinc-300 font-bold text-xl flex flex-col items-center justify-center">
+                    <span>9</span>
+                    <span class="text-[10px] text-zinc-400 font-medium -mt-1">ㅈㅊ</span>
+                </button>
+
+                <!-- Row 4 -->
+                <button data-key="*" class="phone-key h-12 rounded-lg text-amber-500 font-bold text-xl flex items-center justify-center">
+                    *
+                </button>
+                <button data-key="0" class="phone-key h-12 rounded-lg text-zinc-300 font-bold text-xl flex flex-col items-center justify-center">
+                    <span>0</span>
+                    <span class="text-[10px] text-zinc-400 font-medium -mt-1">ㅇㅁ</span>
+                </button>
+                <button data-key="#" class="phone-key h-12 rounded-lg text-amber-500 font-bold text-xl flex items-center justify-center">
+                    #
+                </button>
+
+                <!-- Action Keys: CALL (Green) & CLEAR/END (Red) -->
+                <button id="btn-call" class="phone-key col-span-2 h-11 bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/50 rounded-lg text-emerald-400 font-bold text-sm flex items-center justify-center gap-2 mt-1">
+                    <i class="fa-solid font-bold fa-phone text-xs"></i> CALL
+                </button>
+                <button id="btn-clear" class="phone-key h-11 bg-rose-950/80 hover:bg-rose-900 border border-rose-700/50 rounded-lg text-rose-400 font-bold text-xs flex items-center justify-center mt-1">
+                    CLR / C
+                </button>
+            </div>
+            
+            <!-- Bottom Microphone Hole -->
+            <div class="w-2 h-2 rounded-full bg-zinc-900 border border-zinc-800 mt-1"></div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Ending Horror Canvas Overlay -->
+    <div id="horror-modal" class="fixed inset-0 z-50 bg-black/95 hidden flex flex-col items-center justify-center p-6 text-center">
+        <div id="horror-content" class="max-w-md flex flex-col items-center gap-6">
+            <div class="w-24 h-24 rounded-full border-2 border-red-800 flex items-center justify-center animate-pulse bg-red-950/30">
+                <i class="fa-solid fa-phone-slash text-red-600 text-4xl"></i>
+            </div>
+            <div id="horror-text-main" class="creep-font text-red-600 text-2xl sm:text-3xl tracking-widest leading-relaxed h-24 flex items-center justify-center">
+                ...
+            </div>
+            <div id="horror-sub-text" class="text-zinc-500 font-mono text-xs tracking-widest mt-2">
+                ...VOICE MESSAGE RECEIVED...
+            </div>
+            <button id="btn-restart" class="mt-6 px-6 py-2 border border-zinc-700 hover:border-red-600 text-zinc-400 hover:text-red-500 rounded font-mono text-xs transition-colors">
+                RETRY
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Answer Code Definition: 7 Digits "4321815"
+        const TARGET_PASSCODE = "4321815";
+        const SECRET_MESSAGE = "컴..퓨ㅌㅓ..느ㄴ..8..1.25..0....";
+        let currentInput = "";
+        let isAudioInit = false;
+        let isCallInProgress = false;
+
+        // Web Audio API Synthesizer (No external audio files required)
+        let audioCtx = null;
+        let ambientOsc = null;
+        let ambientGain = null;
+
+        function initAudio() {
+            if (isAudioInit) return;
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+
+            // Background Atmospheric Noise / Drone (Horror ambiance)
+            try {
+                // Low frequence ambient rumble
+                ambientOsc = audioCtx.createOscillator();
+                ambientGain = audioCtx.createGain();
+                
+                ambientOsc.type = 'sawtooth';
+                ambientOsc.frequency.setValueAtTime(42, audioCtx.currentTime); // Low creepy frequency
+                
+                // Filter for murky sound
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(120, audioCtx.currentTime);
+
+                ambientGain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+
+                ambientOsc.connect(filter);
+                filter.connect(ambientGain);
+                ambientGain.connect(audioCtx.destination);
+                ambientOsc.start();
+            } catch (e) {
+                console.log("Audio init error", e);
+            }
+
+            isAudioInit = true;
+        }
+
+        // Standard Telephone Dual-Tone Multi-Frequency (DTMF) Beeps
+        const dtmfFrequencies = {
+            '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
+            '4': [770, 1209], '5': [770, 1336], '6': [770, 1477],
+            '7': [852, 1209], '8': [852, 1336], '9': [852, 1477],
+            '*': [941, 1209], '0': [941, 1336], '#': [941, 1477]
+        };
+
+        function playDTMF(key) {
+            if (!audioCtx) initAudio();
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            if (!dtmfFrequencies[key]) {
+                // Generic click for non-number keys
+                playClickSound();
+                return;
+            }
+
+            const freqs = dtmfFrequencies[key];
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc1.type = 'sine';
+            osc2.type = 'sine';
+            osc1.frequency.setValueAtTime(freqs[0], audioCtx.currentTime);
+            osc2.frequency.setValueAtTime(freqs[1], audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc1.start();
+            osc2.start();
+            osc1.stop(audioCtx.currentTime + 0.15);
+            osc2.stop(audioCtx.currentTime + 0.15);
+        }
+
+        function playClickSound() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.05);
+        }
+
+        // Phone Ringing sound effect
+        function playRingTone(callback) {
+            if (!audioCtx) initAudio();
+            
+            let ringCount = 0;
+            const interval = setInterval(() => {
+                if (ringCount >= 2) {
+                    clearInterval(interval);
+                    if (callback) callback();
+                    return;
+                }
+
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc1.type = 'sine';
+                osc2.type = 'sine';
+                osc1.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc2.frequency.setValueAtTime(480, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc1.start();
+                osc2.start();
+                osc1.stop(audioCtx.currentTime + 1.2);
+
+                ringCount++;
+            }, 1400);
+        }
+
+        // Horror static scream synthesizer for correct answer
+        function playHorrorScream() {
+            if (!audioCtx) return;
+
+            // White noise buffer
+            const bufferSize = audioCtx.sampleRate * 2.5;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            // Pitch / Glitch filter
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(800, audioCtx.currentTime);
+            filter.Q.setValueAtTime(3, audioCtx.currentTime);
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2.5);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            noise.start();
+
+            // Distorted eerie synth pitch drop
+            const osc = audioCtx.createOscillator();
+            const oscGain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 2.0);
+
+            oscGain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            oscGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2.0);
+
+            osc.connect(oscGain);
+            oscGain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 2.0);
+        }
+
+        // Web Speech TTS eerie distorted voice output
+        function speakCreepyMessage() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                // Speak Korean digits and text distortedly
+                const msg = new SpeechSynthesisUtterance("컴... 퓨터는... 팔... 일점 이오... 영...");
+                msg.lang = 'ko-KR';
+                msg.pitch = 0.1; // Extrelemy low creepy pitch
+                msg.rate = 0.5;  // Slow pace
+                msg.volume = 1.0;
+                window.speechSynthesis.speak(msg);
+            }
+        }
+
+        // Incorrect Call Busy Signal
+        function playBusySignal() {
+            if (!audioCtx) return;
+            let pulses = 0;
+            const timer = setInterval(() => {
+                if (pulses >= 3) {
+                    clearInterval(timer);
+                    return;
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(480, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.25);
+                pulses++;
+            }, 400);
+        }
+
+        const displayEl = document.getElementById('phone-display');
+        const statusLeft = document.getElementById('status-left');
+        const statusRight = document.getElementById('status-right');
+        const screenOverlay = document.getElementById('screen-glitch-overlay');
+
+        function updateDisplay() {
+            if (currentInput.length === 0) {
+                displayEl.textContent = "-------";
+            } else {
+                displayEl.textContent = currentInput.padEnd(7, '-');
+            }
+        }
+
+        function handleKeyPress(key) {
+            if (isCallInProgress) return;
+            initAudio();
+
+            playDTMF(key);
+
+            if (currentInput.length < 7) {
+                currentInput += key;
+                updateDisplay();
+            } else {
+                // Flash screen warning if key pressed over 7 digits
+                displayEl.classList.add('opacity-40');
+                setTimeout(() => displayEl.classList.remove('opacity-40'), 100);
+            }
+        }
+
+        function clearInput() {
+            if (isCallInProgress) return;
+            initAudio();
+            playClickSound();
+            currentInput = "";
+            updateDisplay();
+            statusLeft.textContent = "READY";
+        }
+
+        function triggerCall() {
+            if (isCallInProgress) return;
+            initAudio();
+
+            if (currentInput.length < 7) {
+                // Visual error feedback
+                statusLeft.textContent = "ERR: 7 DIGITS";
+                playBusySignal();
+                setTimeout(() => {
+                    statusLeft.textContent = "READY";
+                }, 1200);
+                return;
+            }
+
+            isCallInProgress = true;
+            statusLeft.textContent = "DIALING...";
+            screenOverlay.classList.remove('hidden');
+
+            playRingTone(() => {
+                if (currentInput === TARGET_PASSCODE) {
+                    // CORRECT PASSCODE ("4321815") -> 0.5s DELAY THEN HORROR ENDING TRIGGER
+                    statusLeft.textContent = "CONNECTED...";
+
+                    setTimeout(() => {
+                        statusLeft.textContent = "SPEAKING...";
+                        displayEl.textContent = SECRET_MESSAGE;
+                        document.body.classList.add('glitch-active');
+                        playHorrorScream();
+                        speakCreepyMessage();
+
+                        setTimeout(() => {
+                            document.body.classList.remove('glitch-active');
+                            showHorrorEnd(true);
+                        }, 1800);
+                    }, 500); // 0.5 second delay before eerie message
+                } else {
+                    // INCORRECT CODE -> BUSY STATIC & REJECT
+                    statusLeft.textContent = "NO SIGNAL";
+                    playBusySignal();
+                    
+                    setTimeout(() => {
+                        screenOverlay.classList.add('hidden');
+                        statusLeft.textContent = "ERROR";
+                        
+                        setTimeout(() => {
+                            currentInput = "";
+                            updateDisplay();
+                            statusLeft.textContent = "READY";
+                            isCallInProgress = false;
+                        }, 1000);
+                    }, 1200);
+                }
+            });
+        }
+
+        function showHorrorEnd(success) {
+            const modal = document.getElementById('horror-modal');
+            const mainText = document.getElementById('horror-text-main');
+            const subText = document.getElementById('horror-sub-text');
+
+            modal.classList.remove('hidden');
+            if (success) {
+                mainText.textContent = "";
+                subText.textContent = "...INCOMING VOICE MESSAGE...";
+                
+                // Typewriter effect for creepy text
+                let index = 0;
+                const interval = setInterval(() => {
+                    if (index < SECRET_MESSAGE.length) {
+                        mainText.textContent += SECRET_MESSAGE[index];
+                        index++;
+                        playClickSound();
+                    } else {
+                        clearInterval(interval);
+                    }
+                }, 120);
+            }
+        }
+
+        // Setup Keypad Buttons
+        document.querySelectorAll('button[data-key]').forEach(btn => {
+            const key = btn.getAttribute('data-key');
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                handleKeyPress(key);
+            });
+        });
+
+        document.getElementById('btn-clear').addEventListener('click', (e) => {
+            e.preventDefault();
+            clearInput();
+        });
+
+        document.getElementById('btn-call').addEventListener('click', (e) => {
+            e.preventDefault();
+            triggerCall();
+        });
+
+        document.getElementById('btn-restart').addEventListener('click', () => {
+            location.reload();
+        });
+
+        // Keyboard Support
+        window.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                handleKeyPress(e.key);
+            } else if (e.key === '*' || e.key === '#') {
+                handleKeyPress(e.key);
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                clearInput();
+            } else if (e.key === 'Enter') {
+                triggerCall();
+            }
+        });
+    </script>
+</body>
+</html>
